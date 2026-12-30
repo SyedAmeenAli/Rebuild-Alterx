@@ -130,7 +130,16 @@ export default function MetaBalls({
     if (!container) return;
 
     const dpr = 1;
-    const renderer = new Renderer({ dpr, alpha: true, premultipliedAlpha: false });
+    // The effect is decorative, so skip it when WebGL 2 (needed by the shaders) is missing.
+    // ogl throws from its constructor when the browser has no WebGL at all.
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({ dpr, alpha: true, premultipliedAlpha: false });
+    } catch {
+      return;
+    }
+    if (!renderer.isWebgl2) return;
+
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, enableTransparency ? 0 : 1);
     container.appendChild(gl.canvas);
